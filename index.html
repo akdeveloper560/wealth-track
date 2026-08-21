@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" herf="style.css">
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-title-area">
+            <h1>Personal Wealth Tracker</h1>
+            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 2px;">Live PWA Ecosystem Analytics</p>
+        </div>
+        <button class="btn-notification-trigger" onclick="requestNotificationAccess()">🔔 Enable Alerts</button>
+    </header>
+
+    <div class="networth-hero">
+        <div class="networth-box main-total">
+            <span class="networth-label">Total Net Worth</span>
+            <span class="networth-amount" id="networth-total" title="Exact: ₹0.00">₹0.00</span>
+        </div>
+        <div class="networth-box">
+            <span class="networth-label">Stocks & Equity</span>
+            <span class="networth-sub-amt" id="networth-stocks" title="Exact: ₹0.00">₹0.00</span>
+        </div>
+        <div class="networth-box">
+            <span class="networth-label">Savings & Metals</span>
+            <span class="networth-sub-amt" id="networth-savings" title="Exact: ₹0.00">₹0.00</span>
+        </div>
+        <div class="networth-box">
+            <span class="networth-label">Mutual Funds</span>
+            <span class="networth-sub-amt" id="networth-mf" title="Exact: ₹0.00">₹0.00</span>
+        </div>
+        <div class="networth-box">
+            <span class="networth-label">Loans & Liabilities</span>
+            <span class="networth-sub-amt" style="color: var(--liability-color);" id="networth-loans" title="Exact: ₹0.00">₹0.00</span>
+        </div>
+    </div>
+
+    <div class="nav-container">
+        <button class="nav-tab active" onclick="switchTab('stocks', this)">STOCKS / EQUITY</button>
+        <button class="nav-tab" onclick="switchTab('savings', this)">SAVINGS & METALS</button>
+        <button class="nav-tab" onclick="switchTab('mf', this)">MUTUAL FUNDS</button>
+        <button class="nav-tab" style="border-color: rgba(245, 158, 11, 0.4);" onclick="switchTab('loans', this)">LOANS / LIABILITIES</button>
+    </div>
+
+    <div id="stocks" class="tab-content active-content">
+        <button id="toggleFormBtn" class="btn-trigger" onclick="toggleForm('stockForm', 'toggleFormBtn')">+ Add New Stock</button>
+        
+        <form id="stockForm" style="display: none; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; background: var(--bg-card); padding: 20px; border-radius: 14px; border: 1px solid var(--border-color);" onsubmit="event.preventDefault(); submitStockData();">
+            <div class="input-group"><label>Stock Ticker / Symbol</label><input type="text" id="stockName" placeholder="e.g. RELIANCE.NS, AAPL" required></div>
+            <div class="input-group"><label>Quantity</label><input type="number" id="stockQty" step="0.01" placeholder="e.g. 10" required></div>
+            <div class="input-group"><label>Avg Buying Price (₹ / $)</label><input type="number" id="stockPrice" step="0.01" placeholder="e.g. 2400" required></div>
+            <div style="display: flex; gap: 12px; margin-top: 10px;">
+                <button type="submit" style="flex:1; padding:12px; background:var(--profit-color); color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Add Asset</button>
+                <button type="button" style="flex:1; padding:12px; background:#374151; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;" onclick="resetFormToggle('stockForm', 'toggleFormBtn')">Cancel</button>
+            </div>
+        </form>
+
+        <div class="grid-charts">
+            <div class="card"><h3>Market Value Weightage</h3><div class="chart-container"><canvas id="dynamicChart1"></canvas></div></div>
+            <div class="card"><h3>Volume Distribution</h3><div class="chart-container"><canvas id="dynamicChart2"></canvas></div></div>
+        </div>
+
+        <div class="table-responsive">
+            <table id="stockTable">
+                <thead><tr><th>Asset Name</th><th>Buy Price</th><th>Holding Qty</th><th>Invested Value</th><th>Current Price</th><th>Total PnL (%)</th><th>Actions</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="savings" class="tab-content">
+        <button id="toggleSavingsBtn" class="btn-trigger" onclick="toggleForm('savingsForm', 'toggleSavingsBtn')">+ Add Savings / Metal</button>
+        
+        <form id="savingsForm" style="display: none; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; background: var(--bg-card); padding: 20px; border-radius: 14px; border: 1px solid var(--border-color);" onsubmit="event.preventDefault(); submitSavingsData();">
+            <div class="input-group">
+                <label for="savingsType">Asset Type</label>
+                <select id="savingsType" style="background-image: linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%); background-position: calc(100% - 20px) calc(1em + 4px), calc(100% - 15px) calc(1em + 4px); background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;" onchange="toggleSavingsInputs()">
+                    <option value="CASH">CASH / BANK / FD</option>
+                    <option value="GOLD">GOLD (Live Tracking)</option>
+                    <option value="SILVER">SILVER (Live Tracking)</option>
+                </select>
+            </div>
+            <div class="input-group" id="weightGroup" style="display: none; flex-direction: column; gap: 0.5rem;">
+                <label for="savingsWeight">Weight (Grams)</label>
+                <input type="number" id="savingsWeight" step="0.01" placeholder="e.g. 10">
+            </div>
+            <div class="input-group">
+                <label id="amountLabel" for="savingsAmount">Total Amount (₹)</label>
+                <input type="number" id="savingsAmount" step="0.01" placeholder="e.g. 50000" required>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 10px;">
+                <button type="submit" style="flex: 1; padding: 12px; background: var(--profit-color); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Save Asset</button>
+                <button type="button" onclick="resetFormToggle('savingsForm', 'toggleSavingsBtn'); document.getElementById('weightGroup').style.display = 'none'; document.getElementById('amountLabel').innerText = 'Total Amount (₹)';" style="flex: 1; padding: 12px; background: #374151; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Cancel</button>
+            </div>
+        </form>
+
+        <div class="grid-charts">
+            <div class="card"><h3>Capital Value Weightage</h3><div class="chart-container"><canvas id="savingsChart1"></canvas></div></div>
+            <div class="card"><h3>Asset Class Distribution</h3><div class="chart-container"><canvas id="savingsChart2"></canvas></div></div>
+        </div>
+
+        <div class="table-responsive">
+            <table id="savingsTable">
+                <thead><tr><th>Asset Name</th><th>Allocation Weight / Qty</th><th>Principal Cost</th><th>Current Value</th><th>Net PnL</th><th>Actions</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="mf" class="tab-content">
+        <button id="toggleMfBtn" class="btn-trigger" onclick="toggleForm('mfForm', 'toggleMfBtn')">+ Add Mutual Fund</button>
+        
+        <form id="mfForm" style="display: none; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; background: var(--bg-card); padding: 20px; border-radius: 14px; border: 1px solid var(--border-color);" onsubmit="event.preventDefault(); submitMfData();">
+            <div class="input-group"><label>MF Yahoo Ticker / Symbol</label><input type="text" id="mfTicker" placeholder="e.g. 0P000186O8.BO" required></div>
+            <div class="input-group"><label>Total Units Owned (Qty)</label><input type="number" id="mfUnits" step="0.0001" placeholder="e.g. 142.536" required></div>
+            <div class="input-group"><label>Avg Purchase NAV (₹)</label><input type="number" id="mfBuyNav" step="0.0001" placeholder="e.g. 52.34" required></div>
+            <div style="display: flex; gap: 12px; margin-top: 10px;">
+                <button type="submit" style="flex:1; padding:12px; background:var(--profit-color); color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Save Fund</button>
+                <button type="button" style="flex:1; padding:12px; background:#374151; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;" onclick="resetFormToggle('mfForm', 'toggleMfBtn')">Cancel</button>
+            </div>
+        </form>
+
+        <div class="grid-charts">
+            <div class="card"><h3>MF Valuation Split</h3><div class="chart-container"><canvas id="mfChart1"></canvas></div></div>
+            <div class="card"><h3>Fund Capital Allocation</h3><div class="chart-container"><canvas id="mfChart2"></canvas></div></div>
+        </div>
+
+        <div class="table-responsive">
+            <table id="mfTable">
+                <thead><tr><th>Fund Ticker</th><th>Total Units</th><th>Avg NAV</th><th>Invested Capital</th><th>Current NAV</th><th>Current Value</th><th>PnL Performance (%)</th><th>Actions</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="loans" class="tab-content">
+        <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+            <button id="toggleLoanBtn" class="btn-trigger" style="border-color: var(--liability-color); color: var(--liability-color); background: rgba(245, 158, 11, 0.1); margin-bottom: 0; flex: 1;" onclick="toggleForm('loanForm', 'toggleLoanBtn')">+ Add Normal Loan</button>
+            <button id="toggleSoodBtn" class="btn-trigger" style="border-color: var(--loss-color); color: var(--loss-color); background: rgba(239, 68, 68, 0.1); margin-bottom: 0; flex: 1;" onclick="toggleForm('soodForm', 'toggleSoodBtn')">% Add Sood (Desi Interest)</button>
+        </div>
+        
+        <form id="loanForm" style="display: none; flex-direction: column; gap: 1rem; margin-top: 1.5rem; margin-bottom: 1.5rem; background: var(--bg-card); padding: 20px; border-radius: 14px; border: 1px solid var(--border-color);" onsubmit="event.preventDefault(); submitLoanData();">
+            <div class="input-group"><label>Loan Name / Lender</label><input type="text" id="loanName" placeholder="e.g. HDFC Car Loan" required></div>
+            <div class="input-group"><label>Loan Amount (₹)</label><input type="number" id="loanAmount" step="0.01" placeholder="e.g. 500000" required></div>
+            <div class="input-group"><label>Turnover Tenure (Months)</label><input type="number" id="loanTenure" placeholder="e.g. 36" required></div>
+            <div class="input-group"><label>Repayment Date (Monthly EMI Day)</label><select id="loanRepayDate" required></select></div>
+            <div style="display: flex; gap: 12px; margin-top: 10px;">
+                <button type="submit" style="flex:1; padding:12px; background:var(--liability-color); color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Save Loan</button>
+                <button type="button" style="flex:1; padding:12px; background:#374151; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;" onclick="resetFormToggle('loanForm', 'toggleLoanBtn')">Cancel</button>
+            </div>
+        </form>
+
+        <form id="soodForm" style="display: none; flex-direction: column; gap: 1rem; margin-top: 1.5rem; margin-bottom: 1.5rem; background: var(--bg-card); padding: 20px; border-radius: 14px; border: 1px solid var(--border-color);" onsubmit="event.preventDefault(); submitSoodData();">
+            <div class="input-group"><label>Person Name / Details</label><input type="text" id="soodName" placeholder="e.g. Ramesh Sood" required></div>
+            <div class="input-group"><label>Principle Amount (मूलाधन) (₹)</label><input type="number" id="soodPrinciple" placeholder="e.g. 10000" required></div>
+            <div class="input-group"><label>Interest Rate (₹ सैकड़ा प्रति महीना) (%)</label><input type="number" id="soodRate" placeholder="e.g. 5" required></div>
+            <div class="input-group"><label>Date (किस दिन लिया/दिया)</label><input type="date" id="soodDate" required></div>
+            <div style="display: flex; gap: 12px; margin-top: 10px;">
+                <button type="submit" style="flex:1; padding:12px; background:var(--loss-color); color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Save Sood Asset</button>
+                <button type="button" style="flex:1; padding:12px; background:#374151; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;" onclick="resetFormToggle('soodForm', 'toggleSoodBtn')">Cancel</button>
+            </div>
+        </form>
+
+        <div class="grid-charts">
+            <div class="card"><h3>Liability Debt Weightage</h3><div class="chart-container"><canvas id="loanChart1"></canvas></div></div>
+            <div class="card"><h3>Tenure Horizon</h3><div class="chart-container"><canvas id="loanChart2"></canvas></div></div>
+        </div>
+
+        <div class="table-responsive">
+            <table id="loanTable">
+                <thead><tr><th>Loan / Lender Name</th><th>Type</th><th>Principle / Base Debt</th><th>Sood / Interest</th><th>Total Due</th><th>Timeline Info</th><th>Actions</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="actionModal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">Transaction Action</h3>
+        <input type="hidden" id="modalStockName">
+        <input type="hidden" id="modalActionType">
+        <div class="input-group"><label id="modalPriceLabel">Price:</label><input type="number" id="modalPrice" step="0.01"></div>
+        <div class="input-group"><label>Quantity:</label><input type="number" id="modalQty" step="0.01"></div>
+        <div style="display: flex; gap: 12px; margin-top: 10px;">
+            <button onclick="processTransaction()" style="flex:1; padding:12px; background:var(--profit-color); color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">Execute</button>
+            <button onclick="closeModal()" style="flex:1; padding:12px; background:#374151; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">Dismiss</button>
+        </div>
+    </div>
+</div>
+
+<div id="earlyPaidModal" class="modal">
+    <div class="modal-content">
+        <h3>Early Paid Transaction</h3>
+        <p style="font-size: 12px; color: var(--text-secondary);">Kitna amount chukana chahte hain?</p>
+        <input type="hidden" id="earlyLoanKey">
+        <input type="hidden" id="earlyLoanType">
+        <div class="input-group"><label>Amount Paid (₹):</label><input type="number" id="earlyPaidAmount" placeholder="e.g. 5000" required></div>
+        <div style="display: flex; gap: 12px; margin-top: 10px;">
+            <button onclick="processEarlyPayment()" style="flex:1; padding:12px; background:var(--profit-color); color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">Pay Now</button>
+            <button onclick="closeEarlyPaidModal()" style="flex:1; padding:12px; background:#374151; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">Cancel</button>
+        </div>
+    </div>
+</div>
+  <script src="script.js"></script>
+  </body>
+</html>
